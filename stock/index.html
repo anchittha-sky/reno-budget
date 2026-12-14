@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เตือนหุ้น</title>
+<meta name="theme-color" content="#0d0f11">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Inter+Tight:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--card:light-dark(#fff,#21262b);--ink:light-dark(#0d0f11,#f2f4f6);--mute:light-dark(#5b646c,#9aa4ad);--line:light-dark(#c3cad0,#323a41);--red:#e8251a;--up:light-dark(#0b8a3e,#3ccf74);--down:light-dark(#d11d12,#ff5a4f);--lg:#06c755}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Inter Tight","IBM Plex Sans Thai",sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit}
+button{min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:#0d0f11;color:#fff;padding:20px 0 22px}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:34px;line-height:1.05}
+#mk{display:inline-flex;align-items:center;gap:8px;font-size:14px;background:#22272c;border-radius:99px;padding:6px 12px}
+#mk i{width:10px;height:10px;border-radius:50%;background:#777}
+#mk.on i{background:#3ccf74}
+header p{margin:8px 0 0;color:#aab3bb;font-size:14px}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.acts button{background:#22272c;color:#fff}
+.acts .pri{background:var(--red)}
+#qt{margin-top:14px;font-size:13px;color:#aab3bb}
+#qt .b{height:6px;border-radius:99px;background:#22272c;margin-top:6px;overflow:hidden}
+#qt .b i{display:block;height:100%;background:#3ccf74}
+
+#login{max-width:440px;margin:40px auto;padding:0 16px}
+#login .c{padding:24px}
+#login h2{margin:0 0 6px;font-size:24px}
+#login p{color:var(--mute);margin:0 0 16px}
+#login input{width:100%;min-height:52px;font-size:22px;letter-spacing:.15em;text-align:center;text-transform:uppercase;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+#login button{width:100%;margin-top:12px;background:var(--red);color:#fff;font-size:17px}
+
+#link{background:var(--card);border-radius:16px;padding:16px;margin-top:16px;border-left:6px solid var(--lg)}
+#link h3{margin:0 0 6px;font-size:18px}
+#link ol{margin:6px 0 12px;padding-left:22px}
+#link .cd{font-size:22px;font-weight:800;letter-spacing:.12em;background:var(--bg);padding:2px 10px;border-radius:8px}
+#link a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--lg);color:#fff;font-weight:700;text-decoration:none}
+#link button{background:var(--bg);color:var(--ink);margin-left:6px}
+
+#msg{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--card);border-left:4px solid var(--red)}
+#msg.ok{border-color:var(--up)}
+#list{display:grid;gap:12px;margin:16px 0}
+.c{background:var(--card);border-radius:16px;padding:16px}
+.c .h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sym{font-size:26px;font-weight:800;line-height:1}
+.note{color:var(--mute);font-size:14px;margin-top:4px}
+.px{text-align:right}
+.px b{display:block;font-size:30px;line-height:1}
+.px small{font-size:14px;font-weight:600}
+.up{color:var(--up)}.dn{color:var(--down)}
+.bar{position:relative;height:10px;border-radius:99px;background:var(--line);margin:22px 0 8px}
+.bar .dot{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--card);transform:translate(-50%,-50%)}
+.lims{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.lims>span{display:flex;flex-direction:column}
+.lims>span:last-child{text-align:right;align-items:flex-end}
+.lims em{font-style:normal;color:var(--mute);font-size:13px}
+.fired{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:0 6px;font-size:12px;margin-top:2px;width:max-content}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.row button{background:var(--bg);color:var(--ink);flex:1}
+.row .rearm{background:var(--red);color:#fff}
+.empty{background:var(--card);border-radius:16px;padding:28px 16px;text-align:center;color:var(--mute)}
+.ts{color:var(--mute);font-size:13px;margin-top:8px}
+
+#logS h2{font-size:20px;margin:8px 0}
+#log{background:var(--card);border-radius:16px;padding:4px 16px}
+#log div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+#log div:last-child{border:0}
+#log span:last-child{color:var(--mute);white-space:nowrap}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px 40px}
+footer button{background:transparent;color:var(--mute);text-decoration:underline;font-weight:400}
+
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#dlg.open{display:flex}
+#frm{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 16px 28px}
+#frm h3{margin:0 0 12px;font-size:22px}
+#frm label{display:block;font-size:14px;font-weight:600;margin-top:12px}
+#frm input{width:100%;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);margin-top:4px}
+#frm .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#frm .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+#frm .row button[type=submit]{background:var(--red);color:#fff}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="top"><h1>เตือนหุ้น</h1><span id="mk"><i></i><span id="mkt">กำลังโหลด…</span></span></div>
+  <p>เช็คราคาทุก 15 นาที จ–ศ ช่วงตลาดเปิด แล้วส่งเตือนเข้า LINE · ราคาช้ากว่าจริงประมาณ 15 นาที</p>
+  <div class="acts" id="acts" hidden>
+    <button class="pri" id="bAdd">+ เพิ่มหุ้น</button>
+    <button id="bRef">รีเฟรชราคา</button>
+    <button id="bTest">ทดสอบส่ง LINE</button>
+  </div>
+  <div id="qt" hidden><span id="qtt"></span><div class="b"><i id="qtb"></i></div></div>
+</div></header>
+
+<section id="login" hidden>
+  <div class="c">
+    <h2>ใส่รหัสส่วนตัว</h2>
+    <p>รหัส 8 ตัวที่ได้รับมา ใส่ครั้งเดียว แอปจะจำไว้ให้</p>
+    <form id="lf"><input id="lc" maxlength="12" autocomplete="off" autocapitalize="characters" aria-label="รหัสส่วนตัว"><button type="submit">เข้าใช้งาน</button></form>
+  </div>
+</section>
+
+<main class="wrap" id="app" hidden>
+  <div id="link" hidden>
+    <h3>ผูก LINE เพื่อรับแจ้งเตือน</h3>
+    <ol>
+      <li>กดปุ่มด้านล่างเพื่อแอดบัญชี “เตือนหุ้น” เป็นเพื่อน</li>
+      <li>พิมพ์รหัสนี้ส่งไปในแชท: <span class="cd num" id="myc"></span></li>
+      <li>รอข้อความตอบกลับว่า “ผูก LINE เรียบร้อย” แล้วกลับมากดเช็ค</li>
+    </ol>
+    <a id="addf" href="#">แอดเพื่อนใน LINE</a><button id="bChk">เช็คอีกครั้ง</button>
+  </div>
+  <div id="msg" hidden></div>
+  <div id="list"><div class="empty">กำลังโหลดรายการหุ้น…</div></div>
+  <section id="logS">
+    <h2>เตือนที่ส่งไปแล้ว</h2>
+    <div id="log"><div><span>ยังไม่มี</span><span></span></div></div>
+  </section>
+</main>
+<footer id="ft" hidden>เข้าใช้งานในชื่อ <b id="who"></b> · <button id="bOut">ออกจากระบบ</button></footer>
+
+<div id="dlg"><form id="frm" autocomplete="off">
+  <h3 id="fT">เพิ่มหุ้น</h3>
+  <label for="fS">ชื่อย่อหุ้น</label>
+  <input id="fS" placeholder="เช่น PTT, CPALL, KBANK" autocapitalize="characters">
+  <div class="two">
+    <div><label for="fB">🔻 เตือนเมื่อลงถึง (บาท)</label><input id="fB" type="number" step="0.01" inputmode="decimal"></div>
+    <div><label for="fA">🔺 เตือนเมื่อขึ้นถึง (บาท)</label><input id="fA" type="number" step="0.01" inputmode="decimal"></div>
+  </div>
+  <p class="hint">ใส่ช่องเดียวหรือทั้งสองช่องก็ได้</p>
+  <label for="fN">โน้ต (ไม่ใส่ก็ได้)</label>
+  <input id="fN" placeholder="เช่น ลงถึงนี่ซื้อเพิ่ม" maxlength="100">
+  <div class="row"><button type="button" id="fC">ยกเลิก</button><button type="submit">บันทึก</button></div>
+</form></div>
+
+<script>
+{
+const API='https://qxbafzmitlcysjaihwbu.supabase.co/functions/v1/stock-alert';
+const KEY='stockalert.code';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=n=>n==null?'–':Number(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const tFmt=s=>new Date(s).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const store={get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}};
+let code=store.get(),data=[],editId=null,busy=false;
+
+const ERR={badcode:'รหัสไม่ถูกต้อง ลองเช็คอีกครั้ง',locked:'ใส่รหัสผิดหลายครั้งเกินไป รอสัก 10 นาทีแล้วลองใหม่',notfound:'ไม่พบหุ้นชื่อนี้ ลองเช็คชื่อย่ออีกครั้ง',notlinked:'ยังไม่ได้ผูก LINE ทำตามขั้นตอนในกล่องสีเขียวก่อน',toomany:'ตั้งเตือนได้สูงสุด 30 ตัว',nosymbol:'ใส่ชื่อย่อหุ้นก่อน'};
+
+async function api(body){
+  let r;
+  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,code})})}
+  catch(e){throw new Error('net')}
+  const j=await r.json().catch(()=>({error:'bad'}));
+  if(j&&j.error)throw new Error(j.error);
+  return j;
+}
+function say(t,ok){const m=$('msg');m.textContent=t;m.className=ok?'ok':'';m.hidden=!t}
+const errText=e=>{const k=String(e&&e.message||e);return ERR[k]||(k==='net'?'เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง':'เกิดข้อผิดพลาด: '+k)};
+
+function showLogin(){['app','acts','qt','ft'].forEach(i=>$(i).hidden=true);$('login').hidden=false;$('mkt').textContent='ยังไม่ได้เข้าใช้งาน';$('mk').className=''}
+
+function card(a){
+  const p=a.last_price,pc=a.prev_close;
+  const ch=p!=null&&pc?((p-pc)/pc*100):null;
+  const lo=a.below!=null?Number(a.below):null,hi=a.above!=null?Number(a.above):null;
+  let pos=50;
+  if(p!=null){const L=lo??Math.min(p,hi)*0.9,H=hi??Math.max(p,lo)*1.1;pos=H>L?Math.max(0,Math.min(100,(p-L)/(H-L)*100)):50}
+  const fired=a.below_fired||a.above_fired;
+  return `<div class="c">
+  <div class="h"><div><div class="sym num">${esc(a.symbol)}</div>${a.note?`<div class="note">${esc(a.note)}</div>`:''}</div>
+  <div class="px num"><b>${f2(p)}</b>${ch!=null?`<small class="${ch>=0?'up':'dn'}">${ch>=0?'▲':'▼'} ${f2(Math.abs(p-pc))} (${ch>=0?'+':''}${ch.toFixed(2)}%)</small>`:''}</div></div>
+  <div class="bar"><div class="dot" style="left:${pos}%"></div></div>
+  <div class="lims">
+    <span><em>🔻 เตือนเมื่อลงถึง</em><b class="num">${lo!=null?f2(lo):'ไม่ได้ตั้ง'}</b>${a.below_fired?'<span class="fired">เตือนแล้ว</span>':''}</span>
+    <span><em>🔺 เตือนเมื่อขึ้นถึง</em><b class="num">${hi!=null?f2(hi):'ไม่ได้ตั้ง'}</b>${a.above_fired?'<span class="fired">เตือนแล้ว</span>':''}</span>
+  </div>
+  <div class="row">
+    ${fired?`<button class="rearm" data-a="rearm" data-id="${esc(a.id)}">เปิดเตือนอีกครั้ง</button>`:''}
+    <button data-a="edit" data-id="${esc(a.id)}">แก้ไข</button>
+    <button data-a="del" data-id="${esc(a.id)}">ลบ</button>
+  </div>
+  ${a.last_checked?`<div class="ts">ราคา ณ ${esc(tFmt(a.last_checked))}</div>`:''}
+</div>`;
+}
+
+function render(d){
+  data=d.alerts||[];
+  $('login').hidden=true;['app','acts','ft'].forEach(i=>$(i).hidden=false);
+  $('who').textContent=d.name;
+  $('mk').className=d.marketOpen?'on':'';
+  $('mkt').textContent=d.marketOpen?'ตลาดเปิด · กำลังเฝ้าราคา':'ตลาดปิด';
+  $('link').hidden=!!d.linked;
+  $('myc').textContent=d.code;
+  if(d.oa)$('addf').href='https://line.me/R/ti/p/'+encodeURIComponent(d.oa);
+  const q=d.quota||{};
+  if(q.limit){$('qt').hidden=false;const left=Math.max(0,q.limit-(q.used||0));$('qtt').textContent=`ข้อความ LINE เดือนนี้เหลือ ${left} จาก ${q.limit} (ใช้ร่วมกันทุกคน)`;$('qtb').style.width=(left/q.limit*100)+'%'}
+  $('list').innerHTML=data.length?data.map(card).join(''):'<div class="empty">ยังไม่มีหุ้นที่ติดตาม<br>กด “+ เพิ่มหุ้น” ด้านบนเพื่อเริ่ม</div>';
+  const lg=d.log||[];
+  $('log').innerHTML=lg.length?lg.map(l=>`<div><span>${l.kind==='below'?'🔻':'🔺'} <b>${esc(l.symbol)}</b> ${f2(l.price)} บาท (ตั้งไว้ ${f2(l.target)})</span><span>${esc(tFmt(l.sent_at))}</span></div>`).join(''):'<div><span>ยังไม่มี</span><span></span></div>';
+}
+
+async function load(){render(await api({action:'me'}))}
+
+async function run(fn,okText){
+  if(busy)return;busy=true;say('กำลังทำงาน…',true);
+  try{await fn();say(okText||'',true)}
+  catch(e){
+    if(['badcode','nocode'].includes(e.message)){code='';store.set('');showLogin();say('')}
+    else say(errText(e));
+  }
+  busy=false;
+}
+
+$('lf').onsubmit=async e=>{
+  e.preventDefault();
+  code=$('lc').value.replace(/[\s-]/g,'').toUpperCase();
+  if(!code)return;
+  const b=e.target.querySelector('button');b.disabled=true;b.textContent='กำลังเช็ค…';
+  try{const d=await api({action:'me'});store.set(code);render(d);say('')}
+  catch(err){b.textContent='เข้าใช้งาน';b.disabled=false;$('lc').setCustomValidity('');alertLogin(errText(err))}
+  b.disabled=false;b.textContent='เข้าใช้งาน';
+};
+function alertLogin(t){let p=$('login').querySelector('.er');if(!p){p=document.createElement('p');p.className='er';p.style.color='var(--down)';p.style.margin='12px 0 0';$('lf').after(p)}p.textContent=t}
+
+function openForm(a){
+  editId=a?a.id:null;
+  $('fT').textContent=a?'แก้ไข '+a.symbol:'เพิ่มหุ้น';
+  $('fS').value=a?a.symbol:'';$('fB').value=a&&a.below!=null?a.below:'';$('fA').value=a&&a.above!=null?a.above:'';$('fN').value=a&&a.note||'';
+  $('dlg').classList.add('open');setTimeout(()=>$(a?'fB':'fS').focus(),50);
+}
+const closeForm=()=>$('dlg').classList.remove('open');
+$('bAdd').onclick=()=>openForm(null);
+$('fC').onclick=closeForm;
+$('dlg').onclick=e=>{if(e.target.id==='dlg')closeForm()};
+$('frm').onsubmit=e=>{
+  e.preventDefault();
+  const sym=$('fS').value.trim().toUpperCase(),b=$('fB').value,a=$('fA').value;
+  if(!sym){say('ใส่ชื่อย่อหุ้นก่อนนะ');return}
+  if(!b&&!a){say('ใส่ราคาที่จะให้เตือนอย่างน้อย 1 ช่อง');return}
+  closeForm();
+  run(async()=>{await api({action:'save',id:editId,symbol:sym,below:b,above:a,note:$('fN').value.trim()});await load()},'บันทึก '+sym+' แล้ว');
+};
+$('bRef').onclick=()=>run(async()=>{await api({action:'refresh'});await load()},'อัปเดตราคาแล้ว');
+$('bTest').onclick=()=>run(async()=>{await api({action:'test'});await load()},'ส่งข้อความทดสอบเข้า LINE แล้ว');
+$('bChk').onclick=()=>run(load,'');
+$('bOut').onclick=()=>{code='';store.set('');$('lc').value='';showLogin()};
+$('list').onclick=e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const a=data.find(x=>x.id===b.dataset.id);if(!a)return;
+  if(b.dataset.a==='edit')openForm(a);
+  if(b.dataset.a==='rearm')run(async()=>{await api({action:'rearm',id:a.id});await load()},'เปิดเตือน '+a.symbol+' อีกครั้งแล้ว');
+  if(b.dataset.a==='del'){
+    if(b.dataset.sure)run(async()=>{await api({action:'delete',id:a.id});await load()},'ลบ '+a.symbol+' แล้ว');
+    else{b.dataset.sure='1';b.textContent='กดอีกครั้งเพื่อลบ';setTimeout(()=>{delete b.dataset.sure;b.textContent='ลบ'},3000)}
+  }
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&!busy)api({action:'me'}).then(render).catch(()=>{})});
+
+// รับรหัสจากลิงก์ ?c=XXXX
+const qc=new URLSearchParams(location.search).get('c');
+if(qc){code=qc.replace(/[\s-]/g,'').toUpperCase();store.set(code);history.replaceState(null,'',location.pathname)}
+if(code)run(load,'');else showLogin();
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
