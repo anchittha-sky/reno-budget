@@ -1,13 +1,35 @@
 {
-  "name": "เตือนหุ้น",
-  "short_name": "เตือนหุ้น",
+  "name": "My Stock",
+  "short_name": "My Stock",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d0f11",
-  "theme_color": "#0d0f11",
+  "background_color": "#061c42",
+  "theme_color": "#061c42",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-mask-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

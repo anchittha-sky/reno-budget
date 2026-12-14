@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>เตือนหุ้น</title>
-<meta name="theme-color" content="#0d0f11">
+<title>My Stock</title>
+<meta name="theme-color" content="#061c42">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="My Stock">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Inter+Tight:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -22,18 +24,19 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{background:#0d0f11;color:#fff;padding:20px 0 22px}
+header{background:#061c42;color:#fff;padding:20px 0 22px}
 header .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:34px;line-height:1.05}
-#mk{display:inline-flex;align-items:center;gap:8px;font-size:14px;background:#22272c;border-radius:99px;padding:6px 12px}
+h1{margin:0;font-size:34px;line-height:1.05;display:flex;align-items:center;gap:10px}
+h1 img{width:40px;height:40px;border-radius:10px}
+#mk{display:inline-flex;align-items:center;gap:8px;font-size:14px;background:#12305e;border-radius:99px;padding:6px 12px}
 #mk i{width:10px;height:10px;border-radius:50%;background:#777}
 #mk.on i{background:#3ccf74}
 header p{margin:8px 0 0;color:#aab3bb;font-size:14px}
 .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
-.acts button{background:#22272c;color:#fff}
+.acts button{background:#12305e;color:#fff}
 .acts .pri{background:var(--red)}
 #qt{margin-top:14px;font-size:13px;color:#aab3bb}
-#qt .b{height:6px;border-radius:99px;background:#22272c;margin-top:6px;overflow:hidden}
+#qt .b{height:6px;border-radius:99px;background:#12305e;margin-top:6px;overflow:hidden}
 #qt .b i{display:block;height:100%;background:#3ccf74}
 
 #login{max-width:440px;margin:40px auto;padding:0 16px}
@@ -91,17 +94,34 @@ footer button{background:transparent;color:var(--mute);text-decoration:underline
 #frm .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 #frm .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 #frm .row button[type=submit]{background:var(--red);color:#fff}
+
+#fr{margin:16px 0}
+#fr h2{font-size:22px;margin:0 0 4px}
+#fr>p{color:var(--mute);margin:0 0 12px;font-size:14px}
+#fr form{display:flex;gap:8px;margin-bottom:12px}
+#fr form input{flex:1;min-height:48px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);color:var(--ink)}
+#fr form button{background:var(--red);color:#fff}
+#frl{display:grid;gap:10px}
+.u .h{align-items:center}
+.u .nm{font-size:20px;font-weight:700}
+.u .st{font-size:13px;color:var(--mute)}
+.u .st b{color:var(--up)}
+.u .st i{font-style:normal;color:var(--down)}
+.u .cd{font-size:18px;font-weight:800;letter-spacing:.1em;background:var(--bg);padding:2px 10px;border-radius:8px}
+.u .row .cp{background:var(--lg);color:#fff;flex-basis:100%}
+.back{background:var(--card);color:var(--ink);margin-bottom:12px}
 </style>
 </head>
 <body>
 
 <header><div class="wrap">
-  <div class="top"><h1>เตือนหุ้น</h1><span id="mk"><i></i><span id="mkt">กำลังโหลด…</span></span></div>
+  <div class="top"><h1><img src="icon-192.png" alt="">My Stock</h1><span id="mk"><i></i><span id="mkt">กำลังโหลด…</span></span></div>
   <p>เช็คราคาทุก 15 นาที จ–ศ ช่วงตลาดเปิด แล้วส่งเตือนเข้า LINE · ราคาช้ากว่าจริงประมาณ 15 นาที</p>
   <div class="acts" id="acts" hidden>
     <button class="pri" id="bAdd">+ เพิ่มหุ้น</button>
     <button id="bRef">รีเฟรชราคา</button>
     <button id="bTest">ทดสอบส่ง LINE</button>
+    <button id="bFr" hidden>👥 จัดการเพื่อน</button>
   </div>
   <div id="qt" hidden><span id="qtt"></span><div class="b"><i id="qtb"></i></div></div>
 </div></header>
@@ -118,13 +138,20 @@ footer button{background:transparent;color:var(--mute);text-decoration:underline
   <div id="link" hidden>
     <h3>ผูก LINE เพื่อรับแจ้งเตือน</h3>
     <ol>
-      <li>กดปุ่มด้านล่างเพื่อแอดบัญชี “เตือนหุ้น” เป็นเพื่อน</li>
+      <li>กดปุ่มด้านล่างเพื่อแอดบัญชี “My Stock” เป็นเพื่อน</li>
       <li>พิมพ์รหัสนี้ส่งไปในแชท: <span class="cd num" id="myc"></span></li>
       <li>รอข้อความตอบกลับว่า “ผูก LINE เรียบร้อย” แล้วกลับมากดเช็ค</li>
     </ol>
     <a id="addf" href="#">แอดเพื่อนใน LINE</a><button id="bChk">เช็คอีกครั้ง</button>
   </div>
   <div id="msg" hidden></div>
+  <section id="fr" hidden>
+    <button class="back" id="bBack">← กลับไปหน้าหุ้น</button>
+    <h2>จัดการเพื่อน</h2>
+    <p>เห็นเฉพาะคุณ · เพื่อนแต่ละคนมีรหัสของตัวเอง ข้อมูลหุ้นแยกกัน · ข้อความ LINE ใช้โควตาร่วมกัน</p>
+    <form id="nf" autocomplete="off"><input id="nn" placeholder="ชื่อเพื่อน" maxlength="40" aria-label="ชื่อเพื่อน"><button type="submit">+ เพิ่มเพื่อน</button></form>
+    <div id="frl"></div>
+  </section>
   <div id="list"><div class="empty">กำลังโหลดรายการหุ้น…</div></div>
   <section id="logS">
     <h2>เตือนที่ส่งไปแล้ว</h2>
@@ -158,7 +185,7 @@ const tFmt=s=>new Date(s).toLocaleString('th-TH',{day:'numeric',month:'short',ho
 const store={get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}},set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}};
 let code=store.get(),data=[],editId=null,busy=false;
 
-const ERR={badcode:'รหัสไม่ถูกต้อง ลองเช็คอีกครั้ง',locked:'ใส่รหัสผิดหลายครั้งเกินไป รอสัก 10 นาทีแล้วลองใหม่',notfound:'ไม่พบหุ้นชื่อนี้ ลองเช็คชื่อย่ออีกครั้ง',notlinked:'ยังไม่ได้ผูก LINE ทำตามขั้นตอนในกล่องสีเขียวก่อน',toomany:'ตั้งเตือนได้สูงสุด 30 ตัว',nosymbol:'ใส่ชื่อย่อหุ้นก่อน'};
+const ERR={badcode:'รหัสไม่ถูกต้อง ลองเช็คอีกครั้ง',locked:'ใส่รหัสผิดหลายครั้งเกินไป รอสัก 10 นาทีแล้วลองใหม่',notfound:'ไม่พบหุ้นชื่อนี้ ลองเช็คชื่อย่ออีกครั้ง',notlinked:'ยังไม่ได้ผูก LINE ทำตามขั้นตอนในกล่องสีเขียวก่อน',toomany:'ตั้งเตือนได้สูงสุด 30 ตัว',nosymbol:'ใส่ชื่อย่อหุ้นก่อน',forbidden:'เฉพาะเจ้าของเท่านั้น',noname:'ใส่ชื่อก่อน'};
 
 async function api(body){
   let r;
@@ -203,7 +230,9 @@ function render(d){
   $('who').textContent=d.name;
   $('mk').className=d.marketOpen?'on':'';
   $('mkt').textContent=d.marketOpen?'ตลาดเปิด · กำลังเฝ้าราคา':'ตลาดปิด';
-  $('link').hidden=!!d.linked;
+  window._linked=!!d.linked;
+  $('bFr').hidden=!d.owner;
+  $('link').hidden=!!d.linked||!$('fr').hidden;
   $('myc').textContent=d.code;
   if(d.oa)$('addf').href='https://line.me/R/ti/p/'+encodeURIComponent(d.oa);
   const q=d.quota||{};
@@ -257,7 +286,7 @@ $('frm').onsubmit=e=>{
 $('bRef').onclick=()=>run(async()=>{await api({action:'refresh'});await load()},'อัปเดตราคาแล้ว');
 $('bTest').onclick=()=>run(async()=>{await api({action:'test'});await load()},'ส่งข้อความทดสอบเข้า LINE แล้ว');
 $('bChk').onclick=()=>run(load,'');
-$('bOut').onclick=()=>{code='';store.set('');$('lc').value='';showLogin()};
+$('bOut').onclick=()=>{code='';store.set('');$('lc').value='';$('fr').hidden=true;['list','logS'].forEach(i=>$(i).hidden=false);showLogin()};
 $('list').onclick=e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const a=data.find(x=>x.id===b.dataset.id);if(!a)return;
@@ -266,6 +295,71 @@ $('list').onclick=e=>{
   if(b.dataset.a==='del'){
     if(b.dataset.sure)run(async()=>{await api({action:'delete',id:a.id});await load()},'ลบ '+a.symbol+' แล้ว');
     else{b.dataset.sure='1';b.textContent='กดอีกครั้งเพื่อลบ';setTimeout(()=>{delete b.dataset.sure;b.textContent='ลบ'},3000)}
+  }
+};
+
+// ---- จัดการเพื่อน (เจ้าของเท่านั้น) ----
+const BASE=location.origin+location.pathname.replace(/index\.html$/,'');
+let users=[];
+function invite(u){
+  return `📈 แอป My Stock ตั้งเตือนราคาหุ้นเข้า LINE
+
+ลิงก์ของคุณ ${u.name}:
+${BASE}?c=${u.code}
+
+รหัสส่วนตัว: ${u.code}
+(ใช้แทนรหัสผ่าน อย่าส่งต่อให้คนอื่นนะ)
+
+📱 Android
+1. เปิดลิงก์ในเบราว์เซอร์ (Chrome หรือ Samsung Internet)
+2. กดเมนู ⋮ หรือ ☰ → "เพิ่มลงหน้าจอหลัก" / "ติดตั้งแอป"
+
+🍎 iPhone
+1. เปิดลิงก์ใน Safari (ถ้าเปิดอยู่ใน LINE ให้กด ⋯ → เปิดใน Safari)
+2. กดปุ่มแชร์ ⬆️ → "เพิ่มไปยังหน้าจอโฮม" → เพิ่ม
+3. เปิดแอปจากไอคอน ถ้าถามรหัสให้ใส่ ${u.code}
+
+🔔 ผูก LINE เพื่อรับแจ้งเตือน
+ในแอปจะมีกล่องสีเขียว → กด "แอดเพื่อนใน LINE" → พิมพ์รหัส ${u.code} ส่งไปในแชท My Stock → รอข้อความ "ผูก LINE เรียบร้อย" → กลับมากด "เช็คอีกครั้ง"
+
+เสร็จแล้วกด "+ เพิ่มหุ้น" ตั้งราคาที่อยากให้เตือนได้เลย 😊`;
+}
+function ucard(u){
+  return `<div class="c u"><div class="h"><div><div class="nm">${esc(u.name)}${u.owner?' (คุณ)':''}</div>
+  <div class="st">${u.linked?'<b>● ผูก LINE แล้ว</b>':'<i>● ยังไม่ผูก LINE</i>'} · ติดตาม ${u.alerts} หุ้น</div></div>
+  <span class="cd num">${esc(u.code)}</span></div>
+  ${u.owner?'':`<div class="row">
+    <button class="cp" data-u="copy" data-id="${esc(u.id)}">📋 คัดลอกข้อความส่งเพื่อน</button>
+    <button data-u="ren" data-id="${esc(u.id)}">เปลี่ยนชื่อ</button>
+    <button data-u="code" data-id="${esc(u.id)}">รหัสใหม่</button>
+    <button data-u="del" data-id="${esc(u.id)}">ลบ</button></div>`}</div>`;
+}
+async function loadFriends(){users=(await api({action:'u_list'})).users||[];$('frl').innerHTML=users.map(ucard).join('')}
+function showView(v){
+  const f=v==='friends';
+  $('fr').hidden=!f;['list','logS'].forEach(i=>$(i).hidden=f);
+  if(f){$('link').hidden=true}else if(window._linked===false)$('link').hidden=false;
+  window.scrollTo(0,0);
+}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok;
+}
+$('bFr').onclick=()=>{showView('friends');run(loadFriends,'')};
+$('bBack').onclick=()=>{showView('stocks');say('')};
+$('nf').onsubmit=e=>{e.preventDefault();const n=$('nn').value.trim();if(!n){say('ใส่ชื่อเพื่อนก่อน');return}
+  run(async()=>{await api({action:'u_create',name:n});$('nn').value='';await loadFriends()},'เพิ่ม '+n+' แล้ว กด “คัดลอกข้อความส่งเพื่อน” แล้วส่งให้เพื่อนได้เลย')};
+$('frl').onclick=async e=>{
+  const b=e.target.closest('button[data-u]');if(!b)return;
+  const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
+  const k=b.dataset.u;
+  if(k==='copy'){const ok=await copyText(invite(u));say(ok?'คัดลอกข้อความแล้ว ไปวางในแชทส่งให้'+u.name+'ได้เลย':'คัดลอกไม่สำเร็จ',ok)}
+  if(k==='ren'){const n=(prompt('ชื่อใหม่ของ '+u.name,u.name)||'').trim();if(n&&n!==u.name)run(async()=>{await api({action:'u_rename',id:u.id,name:n});await loadFriends()},'เปลี่ยนชื่อแล้ว')}
+  if(k==='code'||k==='del'){
+    if(!b.dataset.sure){b.dataset.sure='1';const t=b.textContent;b.textContent=k==='del'?'กดอีกครั้งเพื่อลบ':'กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{delete b.dataset.sure;b.textContent=t},3000);return}
+    if(k==='code')run(async()=>{await api({action:'u_newcode',id:u.id});await loadFriends()},'เปลี่ยนรหัสของ '+u.name+' แล้ว รหัสเดิมใช้ไม่ได้ ต้องส่งข้อความใหม่ให้เพื่อนและผูก LINE ใหม่');
+    else run(async()=>{await api({action:'u_delete',id:u.id});await loadFriends()},'ลบ '+u.name+' และหุ้นที่ตั้งไว้ทั้งหมดแล้ว');
   }
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&!busy)api({action:'me'}).then(render).catch(()=>{})});
