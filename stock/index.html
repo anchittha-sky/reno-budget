@@ -175,7 +175,7 @@ footer button{background:transparent;color:var(--mute);text-decoration:underline
       <div class="ma" id="gma"></div>
       <div id="gtg" hidden></div>
     </div>
-    <h2>จุดตัดครบ 3 เส้นล่าสุด</h2>
+    <h2>จุดตัด EMA14 × SMA20 ล่าสุด</h2>
     <div id="gh"><div><span>กำลังโหลด…</span><span></span></div></div>
     <p class="note2" id="gnote"></p>
   </section>
@@ -406,17 +406,17 @@ function renderGold(d){
   const L=d.last;const f=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   $('gp').textContent=f(L.price);
   $('gt').textContent='แท่งปิดล่าสุด '+bkkT(L.t)+' น.';
-  const up=L.e6>L.e14&&L.e14>L.s20,dn=L.e6<L.e14&&L.e14<L.s20;
-  const st=$('gst');st.className=up?'up':dn?'dn':'mx';
-  st.textContent=up?'🟢 เรียงขาขึ้น: EMA6 > EMA14 > SMA20':dn?'🔴 เรียงขาลง: EMA6 < EMA14 < SMA20':'🟡 เส้นยังสลับกันอยู่';
-  const lines=[['EMA6',L.e6,'#e8251a'],['EMA14',L.e14,'#f5b400'],['SMA20',L.s20,'#2a6fdb']];
+  const up=L.e14>L.s20;
+  const st=$('gst');st.className=up?'up':'dn';
+  st.textContent=up?'🟢 EMA14 อยู่เหนือ SMA20 (ขาขึ้น)':'🔴 EMA14 อยู่ใต้ SMA20 (ขาลง)';
+  const lines=[['EMA14',L.e14,'#f5b400'],['SMA20',L.s20,'#2a6fdb']];
   const vals=lines.map(x=>x[1]).concat(L.price),lo=Math.min(...vals),hi=Math.max(...vals),rg=hi-lo||1;
   $('gma').innerHTML=lines.map(([n,v,c])=>`<div><b>${n}</b><i><span style="left:${((v-lo)/rg*100).toFixed(1)}%;background:${c}"></span></i><em class="num">${f(v)}</em></div>`).join('')
    +`<div><b>ราคา</b><i><span style="left:${((L.price-lo)/rg*100).toFixed(1)}%;background:var(--ink)"></span></i><em class="num">${f(L.price)}</em></div>`;
   const g=$('gtg');
   if(isOwner){g.hidden=false;g.innerHTML=d.tg?'✅ เชื่อม Telegram (Happy Trader) แล้ว · เตือน 06:00–23:30 จ–ศ'+(d.hours?' · <b>กำลังเฝ้าอยู่</b>':' · ตอนนี้นอกเวลาเตือน'):'⚠️ ยังไม่เชื่อม Telegram: เปิดแชท Happy Trader ใน Telegram แล้วกด START ระบบจะเชื่อมให้เองภายใน 5 นาที'}else g.hidden=true;
   const cr=d.crosses||[];
-  $('gh').innerHTML=cr.length?cr.map(x=>`<div><span>${x.dir==='up'?'🟢 ตัดขึ้น':x.dir==='down'?'🔴 ตัดลง':'🟡 ตัดกัน'} ที่ <b class="num">${f(x.price)}</b></span><span>${esc(bkk(x.t))}</span></div>`).join(''):'<div><span>ยังไม่มีจุดตัดในช่วงนี้</span><span></span></div>';
+  $('gh').innerHTML=cr.length?cr.map(x=>`<div><span>${x.dir==='up'?'🟢 ตัดขึ้น':'🔴 ตัดลง'} ที่ <b class="num">${f(x.price)}</b></span><span>${esc(bkk(x.t))}</span></div>`).join(''):'<div><span>ยังไม่มีจุดตัดในช่วงนี้</span><span></span></div>';
   $('gnote').textContent='นับจากข้อมูลย้อนหลังตั้งแต่ '+bkk(d.span[0])+' · ราคาจาก PAXG/USDT (ทองโทเคนที่วิ่งตาม XAU/USD) อาจต่างจากโบรกเล็กน้อย';
 }
 const loadGold=async()=>renderGold(await api({action:'gold'}));
@@ -427,7 +427,7 @@ function setTab(v){
   ['list','logS'].forEach(i=>$(i).hidden=v!=='stocks');
   $('link').hidden=v!=='stocks'||window._linked!==false;
   $('bAdd').hidden=v!=='stocks';$('qt').hidden=v!=='stocks'||!$('qtt').textContent;
-  $('sub').textContent=v==='gold'?'XAU/USD กราฟ M5 · EMA6 / EMA14 / SMA20 · เตือนเข้า Telegram เมื่อตัดกันครบ 3 เส้นในแท่งเดียว':'เช็คราคาทุก 15 นาที จ–ศ ช่วงตลาดเปิด แล้วส่งเตือนเข้า LINE · ราคาช้ากว่าจริงประมาณ 15 นาที';
+  $('sub').textContent=v==='gold'?'XAU/USD กราฟ M5 · เตือนเข้า Telegram เมื่อ EMA14 ตัด SMA20 (06:00–23:30 จ–ศ)':'เช็คราคาทุก 15 นาที จ–ศ ช่วงตลาดเปิด แล้วส่งเตือนเข้า LINE · ราคาช้ากว่าจริงประมาณ 15 นาที';
   clearInterval(gTimer);
   if(v==='gold'){run(loadGold,'');gTimer=setInterval(()=>{if(!document.hidden&&!busy)loadGold().catch(()=>{})},60000)}
   try{localStorage.setItem('stockalert.tab',v)}catch(e){}
