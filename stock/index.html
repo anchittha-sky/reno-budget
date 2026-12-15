@@ -110,17 +110,37 @@ footer button{background:transparent;color:var(--mute);text-decoration:underline
 .u .cd{font-size:18px;font-weight:800;letter-spacing:.1em;background:var(--bg);padding:2px 10px;border-radius:8px}
 .u .row .cp{background:var(--lg);color:#fff;flex-basis:100%}
 .back{background:var(--card);color:var(--ink);margin-bottom:12px}
+
+#tabs{display:flex;gap:6px;background:var(--card);border-radius:14px;padding:5px;margin-top:16px}
+#tabs button{flex:1;background:transparent;color:var(--mute)}
+#tabs button[aria-selected=true]{background:#061c42;color:#fff}
+#gold .big{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+#gold .big b{font-size:40px;line-height:1}
+#gold .big small{color:var(--mute);font-size:13px}
+#gst{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:99px;font-weight:700;font-size:14px}
+#gst.up{background:light-dark(#dff5e7,#123d24)}#gst.dn{background:light-dark(#fde2e0,#4a1714)}#gst.mx{background:var(--bg);color:var(--ink)}
+.ma{display:grid;gap:8px;margin-top:14px}
+.ma div{display:grid;grid-template-columns:72px minmax(0,1fr) 84px;align-items:center;gap:8px;font-size:14px}
+.ma i{display:block;height:10px;border-radius:99px;background:var(--line);position:relative}
+.ma i span{position:absolute;top:-3px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%)}
+.ma em{font-style:normal;text-align:right}
+#gtg{margin-top:12px;font-size:14px;padding:12px 14px;border-radius:12px;background:var(--bg)}
+#gh{background:var(--card);border-radius:16px;padding:4px 16px;margin-top:8px}
+#gh div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+#gh div:last-child{border:0}
+#gh span:last-child{color:var(--mute);white-space:nowrap}
+#gold h2{font-size:20px;margin:16px 0 4px}
+#gold .note2{color:var(--mute);font-size:13px;margin:4px 0 0}
 </style>
 </head>
 <body>
 
 <header><div class="wrap">
   <div class="top"><h1><img src="icon-192.png" alt="">My Stock</h1><span id="mk"><i></i><span id="mkt">กำลังโหลด…</span></span></div>
-  <p>เช็คราคาทุก 15 นาที จ–ศ ช่วงตลาดเปิด แล้วส่งเตือนเข้า LINE · ราคาช้ากว่าจริงประมาณ 15 นาที</p>
+  <p id="sub">เช็คราคาทุก 15 นาที จ–ศ ช่วงตลาดเปิด แล้วส่งเตือนเข้า LINE · ราคาช้ากว่าจริงประมาณ 15 นาที</p>
   <div class="acts" id="acts" hidden>
     <button class="pri" id="bAdd">+ เพิ่มหุ้น</button>
     <button id="bRef">รีเฟรชราคา</button>
-    <button id="bTest">ทดสอบส่ง LINE</button>
     <button id="bFr" hidden>👥 จัดการเพื่อน</button>
   </div>
   <div id="qt" hidden><span id="qtt"></span><div class="b"><i id="qtb"></i></div></div>
@@ -144,6 +164,21 @@ footer button{background:transparent;color:var(--mute);text-decoration:underline
     </ol>
     <a id="addf" href="#">แอดเพื่อนใน LINE</a><button id="bChk">เช็คอีกครั้ง</button>
   </div>
+  <nav id="tabs" role="tablist">
+    <button role="tab" id="tS" aria-selected="true">📈 หุ้น</button>
+    <button role="tab" id="tG" aria-selected="false">🥇 ทอง</button>
+  </nav>
+  <section id="gold" hidden>
+    <div class="c" style="margin-top:16px">
+      <div class="big"><div><small>XAU/USD · กราฟ M5</small><br><b class="num" id="gp">–</b></div><small id="gt"></small></div>
+      <span id="gst" class="mx">กำลังโหลด…</span>
+      <div class="ma" id="gma"></div>
+      <div id="gtg" hidden></div>
+    </div>
+    <h2>จุดตัดครบ 3 เส้นล่าสุด</h2>
+    <div id="gh"><div><span>กำลังโหลด…</span><span></span></div></div>
+    <p class="note2" id="gnote"></p>
+  </section>
   <div id="msg" hidden></div>
   <section id="fr" hidden>
     <button class="back" id="bBack">← กลับไปหน้าหุ้น</button>
@@ -232,11 +267,12 @@ function render(d){
   $('mkt').textContent=d.marketOpen?'ตลาดเปิด · กำลังเฝ้าราคา':'ตลาดปิด';
   window._linked=!!d.linked;
   $('bFr').hidden=!d.owner;
-  $('link').hidden=!!d.linked||!$('fr').hidden;
+  isOwner=!!d.owner;
+  $('link').hidden=!!d.linked||view!=='stocks';
   $('myc').textContent=d.code;
   if(d.oa)$('addf').href='https://line.me/R/ti/p/'+encodeURIComponent(d.oa);
   const q=d.quota||{};
-  if(q.limit){$('qt').hidden=false;const left=Math.max(0,q.limit-(q.used||0));$('qtt').textContent=`ข้อความ LINE เดือนนี้เหลือ ${left} จาก ${q.limit} (ใช้ร่วมกันทุกคน)`;$('qtb').style.width=(left/q.limit*100)+'%'}
+  if(q.limit){$('qt').hidden=view!=='stocks';const left=Math.max(0,q.limit-(q.used||0));$('qtt').textContent=`ข้อความ LINE เดือนนี้เหลือ ${left} จาก ${q.limit} (ใช้ร่วมกันทุกคน)`;$('qtb').style.width=(left/q.limit*100)+'%'}
   $('list').innerHTML=data.length?data.map(card).join(''):'<div class="empty">ยังไม่มีหุ้นที่ติดตาม<br>กด “+ เพิ่มหุ้น” ด้านบนเพื่อเริ่ม</div>';
   const lg=d.log||[];
   $('log').innerHTML=lg.length?lg.map(l=>`<div><span>${l.kind==='below'?'🔻':'🔺'} <b>${esc(l.symbol)}</b> ${f2(l.price)} บาท (ตั้งไว้ ${f2(l.target)})</span><span>${esc(tFmt(l.sent_at))}</span></div>`).join(''):'<div><span>ยังไม่มี</span><span></span></div>';
@@ -283,8 +319,7 @@ $('frm').onsubmit=e=>{
   closeForm();
   run(async()=>{await api({action:'save',id:editId,symbol:sym,below:b,above:a,note:$('fN').value.trim()});await load()},'บันทึก '+sym+' แล้ว');
 };
-$('bRef').onclick=()=>run(async()=>{await api({action:'refresh'});await load()},'อัปเดตราคาแล้ว');
-$('bTest').onclick=()=>run(async()=>{await api({action:'test'});await load()},'ส่งข้อความทดสอบเข้า LINE แล้ว');
+$('bRef').onclick=()=>view==='gold'?run(loadGold,'อัปเดตแล้ว'):run(async()=>{await api({action:'refresh'});await load()},'อัปเดตราคาแล้ว');
 $('bChk').onclick=()=>run(load,'');
 $('bOut').onclick=()=>{code='';store.set('');$('lc').value='';$('fr').hidden=true;['list','logS'].forEach(i=>$(i).hidden=false);showLogin()};
 $('list').onclick=e=>{
@@ -337,8 +372,8 @@ function ucard(u){
 async function loadFriends(){users=(await api({action:'u_list'})).users||[];$('frl').innerHTML=users.map(ucard).join('')}
 function showView(v){
   const f=v==='friends';
-  $('fr').hidden=!f;['list','logS'].forEach(i=>$(i).hidden=f);
-  if(f){$('link').hidden=true}else if(window._linked===false)$('link').hidden=false;
+  $('fr').hidden=!f;$('tabs').hidden=f;
+  if(f){['list','logS','gold','link'].forEach(i=>$(i).hidden=true)}else setTab(view);
   window.scrollTo(0,0);
 }
 async function copyText(t){
@@ -362,12 +397,50 @@ $('frl').onclick=async e=>{
     else run(async()=>{await api({action:'u_delete',id:u.id});await loadFriends()},'ลบ '+u.name+' และหุ้นที่ตั้งไว้ทั้งหมดแล้ว');
   }
 };
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&!busy)api({action:'me'}).then(render).catch(()=>{})});
+
+// ---- แท็บทอง ----
+let view='stocks',gTimer=null,isOwner=false;
+const bkk=t=>new Date(t).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const bkkT=t=>new Date(t).toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'});
+function renderGold(d){
+  const L=d.last;const f=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  $('gp').textContent=f(L.price);
+  $('gt').textContent='แท่งปิดล่าสุด '+bkkT(L.t)+' น.';
+  const up=L.e6>L.e14&&L.e14>L.s20,dn=L.e6<L.e14&&L.e14<L.s20;
+  const st=$('gst');st.className=up?'up':dn?'dn':'mx';
+  st.textContent=up?'🟢 เรียงขาขึ้น: EMA6 > EMA14 > SMA20':dn?'🔴 เรียงขาลง: EMA6 < EMA14 < SMA20':'🟡 เส้นยังสลับกันอยู่';
+  const lines=[['EMA6',L.e6,'#e8251a'],['EMA14',L.e14,'#f5b400'],['SMA20',L.s20,'#2a6fdb']];
+  const vals=lines.map(x=>x[1]).concat(L.price),lo=Math.min(...vals),hi=Math.max(...vals),rg=hi-lo||1;
+  $('gma').innerHTML=lines.map(([n,v,c])=>`<div><b>${n}</b><i><span style="left:${((v-lo)/rg*100).toFixed(1)}%;background:${c}"></span></i><em class="num">${f(v)}</em></div>`).join('')
+   +`<div><b>ราคา</b><i><span style="left:${((L.price-lo)/rg*100).toFixed(1)}%;background:var(--ink)"></span></i><em class="num">${f(L.price)}</em></div>`;
+  const g=$('gtg');
+  if(isOwner){g.hidden=false;g.innerHTML=d.tg?'✅ เชื่อม Telegram (Happy Trader) แล้ว · เตือน 06:00–23:30 จ–ศ'+(d.hours?' · <b>กำลังเฝ้าอยู่</b>':' · ตอนนี้นอกเวลาเตือน'):'⚠️ ยังไม่เชื่อม Telegram: เปิดแชท Happy Trader ใน Telegram แล้วกด START ระบบจะเชื่อมให้เองภายใน 5 นาที'}else g.hidden=true;
+  const cr=d.crosses||[];
+  $('gh').innerHTML=cr.length?cr.map(x=>`<div><span>${x.dir==='up'?'🟢 ตัดขึ้น':x.dir==='down'?'🔴 ตัดลง':'🟡 ตัดกัน'} ที่ <b class="num">${f(x.price)}</b></span><span>${esc(bkk(x.t))}</span></div>`).join(''):'<div><span>ยังไม่มีจุดตัดในช่วงนี้</span><span></span></div>';
+  $('gnote').textContent='นับจากข้อมูลย้อนหลังตั้งแต่ '+bkk(d.span[0])+' · ราคาจาก PAXG/USDT (ทองโทเคนที่วิ่งตาม XAU/USD) อาจต่างจากโบรกเล็กน้อย';
+}
+const loadGold=async()=>renderGold(await api({action:'gold'}));
+function setTab(v){
+  view=v;
+  $('tS').setAttribute('aria-selected',v==='stocks');$('tG').setAttribute('aria-selected',v==='gold');
+  $('gold').hidden=v!=='gold';
+  ['list','logS'].forEach(i=>$(i).hidden=v!=='stocks');
+  $('link').hidden=v!=='stocks'||window._linked!==false;
+  $('bAdd').hidden=v!=='stocks';$('qt').hidden=v!=='stocks'||!$('qtt').textContent;
+  $('sub').textContent=v==='gold'?'XAU/USD กราฟ M5 · EMA6 / EMA14 / SMA20 · เตือนเข้า Telegram เมื่อตัดกันครบ 3 เส้นในแท่งเดียว':'เช็คราคาทุก 15 นาที จ–ศ ช่วงตลาดเปิด แล้วส่งเตือนเข้า LINE · ราคาช้ากว่าจริงประมาณ 15 นาที';
+  clearInterval(gTimer);
+  if(v==='gold'){run(loadGold,'');gTimer=setInterval(()=>{if(!document.hidden&&!busy)loadGold().catch(()=>{})},60000)}
+  try{localStorage.setItem('stockalert.tab',v)}catch(e){}
+}
+$('tS').onclick=()=>{setTab('stocks');say('')};
+$('tG').onclick=()=>{setTab('gold');say('')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code&&!busy){api({action:'me'}).then(render).catch(()=>{});if(view==='gold')loadGold().catch(()=>{})}});
 
 // รับรหัสจากลิงก์ ?c=XXXX
 const qc=new URLSearchParams(location.search).get('c');
 if(qc){code=qc.replace(/[\s-]/g,'').toUpperCase();store.set(code);history.replaceState(null,'',location.pathname)}
-if(code)run(load,'');else showLogin();
+let savedTab='stocks';try{savedTab=localStorage.getItem('stockalert.tab')||'stocks'}catch(e){}
+if(code)run(load,'').then(()=>{if(savedTab==='gold'&&code)setTab('gold')});else showLogin();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
