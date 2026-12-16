@@ -414,7 +414,7 @@ function renderGold(d){
   $('gma').innerHTML=lines.map(([n,v,c])=>`<div><b>${n}</b><i><span style="left:${((v-lo)/rg*100).toFixed(1)}%;background:${c}"></span></i><em class="num">${f(v)}</em></div>`).join('')
    +`<div><b>ราคา</b><i><span style="left:${((L.price-lo)/rg*100).toFixed(1)}%;background:var(--ink)"></span></i><em class="num">${f(L.price)}</em></div>`;
   const g=$('gtg');
-  if(isOwner){g.hidden=false;g.innerHTML=d.tg?'✅ เชื่อม Telegram (Happy Trader) แล้ว · เตือน 06:00–23:30 จ–ศ'+(d.hours?' · <b>กำลังเฝ้าอยู่</b>':' · ตอนนี้นอกเวลาเตือน'):'⚠️ ยังไม่เชื่อม Telegram: เปิดแชท Happy Trader ใน Telegram แล้วกด START ระบบจะเชื่อมให้เองภายใน 5 นาที'}else g.hidden=true;
+  if(isOwner){g.hidden=false;g.innerHTML=d.tg?(d.tgChannel?'✅ ส่งเตือนเข้าช่อง Telegram แล้ว':'✅ ส่งเตือนเข้าแชท Happy Trader (ยังไม่ได้ตั้งช่อง)')+' · เตือน 06:00–23:30 จ–ศ'+(d.hours?' · <b>กำลังเฝ้าอยู่</b>':' · ตอนนี้นอกเวลาเตือน'):'⚠️ ยังไม่เชื่อม Telegram: เปิดแชท Happy Trader ใน Telegram แล้วกด START ระบบจะเชื่อมให้เองภายใน 5 นาที'}else g.hidden=true;
   const cr=d.crosses||[];
   $('gh').innerHTML=cr.length?cr.map(x=>`<div><span>${x.dir==='up'?'🟢 ตัดขึ้น':'🔴 ตัดลง'} ที่ <b class="num">${f(x.price)}</b></span><span>${esc(bkk(x.t))}</span></div>`).join(''):'<div><span>ยังไม่มีจุดตัดในช่วงนี้</span><span></span></div>';
   $('gnote').textContent='นับจากข้อมูลย้อนหลังตั้งแต่ '+bkk(d.span[0])+' · ราคาจาก PAXG/USDT (ทองโทเคนที่วิ่งตาม XAU/USD) อาจต่างจากโบรกเล็กน้อย';
