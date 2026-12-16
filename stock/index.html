@@ -114,6 +114,9 @@ footer button{background:transparent;color:var(--mute);text-decoration:underline
 #tabs{display:flex;gap:6px;background:var(--card);border-radius:14px;padding:5px;margin-top:16px}
 #tabs button{flex:1;background:transparent;color:var(--mute)}
 #tabs button[aria-selected=true]{background:#061c42;color:#fff}
+#gtf{display:inline-flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px}
+#gtf button{min-height:36px;padding:0 18px;background:transparent;color:var(--mute)}
+#gtf button[aria-pressed=true]{background:#061c42;color:#fff}
 #gold .big{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
 #gold .big b{font-size:40px;line-height:1}
 #gold .big small{color:var(--mute);font-size:13px}
@@ -170,12 +173,13 @@ footer button{background:transparent;color:var(--mute);text-decoration:underline
   </nav>
   <section id="gold" hidden>
     <div class="c" style="margin-top:16px">
-      <div class="big"><div><small>XAU/USD · กราฟ M5</small><br><b class="num" id="gp">–</b></div><small id="gt"></small></div>
+      <div id="gtf" role="group" aria-label="ไทม์เฟรม"><button data-tf="5m" aria-pressed="true">M5</button><button data-tf="15m" aria-pressed="false">M15</button></div>
+      <div class="big"><div><small id="glbl">XAU/USD · กราฟ M5</small><br><b class="num" id="gp">–</b></div><small id="gt"></small></div>
       <span id="gst" class="mx">กำลังโหลด…</span>
       <div class="ma" id="gma"></div>
       <div id="gtg" hidden></div>
     </div>
-    <h2>จุดตัด EMA14 × SMA20 ล่าสุด</h2>
+    <h2 id="ghd">จุดตัด EMA14 × SMA20 ล่าสุด (M5)</h2>
     <div id="gh"><div><span>กำลังโหลด…</span><span></span></div></div>
     <p class="note2" id="gnote"></p>
   </section>
@@ -419,7 +423,12 @@ function renderGold(d){
   $('gh').innerHTML=cr.length?cr.map(x=>`<div><span>${x.dir==='up'?'🟢 ตัดขึ้น':'🔴 ตัดลง'} ที่ <b class="num">${f(x.price)}</b></span><span>${esc(bkk(x.t))}</span></div>`).join(''):'<div><span>ยังไม่มีจุดตัดในช่วงนี้</span><span></span></div>';
   $('gnote').textContent='นับจากข้อมูลย้อนหลังตั้งแต่ '+bkk(d.span[0])+' · ราคาจาก PAXG/USDT (ทองโทเคนที่วิ่งตาม XAU/USD) อาจต่างจากโบรกเล็กน้อย';
 }
-const loadGold=async()=>renderGold(await api({action:'gold'}));
+let goldTf='5m';try{goldTf=localStorage.getItem('stockalert.tf')||'5m'}catch(e){}
+const tfL=t=>t==='15m'?'M15':'M5';
+const loadGold=async()=>renderGold(await api({action:'gold',tf:goldTf}));
+function syncTf(){document.querySelectorAll('#gtf button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tf===goldTf));$('glbl').textContent='XAU/USD · กราฟ '+tfL(goldTf);$('ghd').textContent='จุดตัด EMA14 × SMA20 ล่าสุด ('+tfL(goldTf)+')'}
+syncTf();
+$('gtf').onclick=e=>{const b=e.target.closest('button[data-tf]');if(!b||b.dataset.tf===goldTf)return;goldTf=b.dataset.tf;try{localStorage.setItem('stockalert.tf',goldTf)}catch(e){}syncTf();run(loadGold,'')};
 function setTab(v){
   view=v;
   $('tS').setAttribute('aria-selected',v==='stocks');$('tG').setAttribute('aria-selected',v==='gold');
@@ -427,7 +436,7 @@ function setTab(v){
   ['list','logS'].forEach(i=>$(i).hidden=v!=='stocks');
   $('link').hidden=v!=='stocks'||window._linked!==false;
   $('bAdd').hidden=v!=='stocks';$('qt').hidden=v!=='stocks'||!$('qtt').textContent;
-  $('sub').textContent=v==='gold'?'XAU/USD กราฟ M5 · เตือนเข้า Telegram เมื่อ EMA14 ตัด SMA20 (06:00–23:30 จ–ศ)':'เช็คราคาทุก 15 นาที จ–ศ ช่วงตลาดเปิด แล้วส่งเตือนเข้า LINE · ราคาช้ากว่าจริงประมาณ 15 นาที';
+  $('sub').textContent=v==='gold'?'XAU/USD กราฟ M5 และ M15 · เตือนเข้า Telegram เมื่อ EMA14 ตัด SMA20 (06:00–23:30 จ–ศ)':'เช็คราคาทุก 15 นาที จ–ศ ช่วงตลาดเปิด แล้วส่งเตือนเข้า LINE · ราคาช้ากว่าจริงประมาณ 15 นาที';
   clearInterval(gTimer);
   if(v==='gold'){run(loadGold,'');gTimer=setInterval(()=>{if(!document.hidden&&!busy)loadGold().catch(()=>{})},60000)}
   try{localStorage.setItem('stockalert.tab',v)}catch(e){}
